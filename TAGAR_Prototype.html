@@ -1,0 +1,1460 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>TAGAR Prototype</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  :root {
+    --green-dark: #1a7a4a;
+    --green-mid: #2da05e;
+    --green-light: #4cbe7e;
+    --green-pale: #d6f0e2;
+    --green-bg: #edfaf3;
+    --teal: #0f9b6e;
+    --white: #ffffff;
+    --gray-1: #f5f7f6;
+    --gray-2: #e8ede9;
+    --gray-3: #b0bdb5;
+    --gray-text: #6b7c72;
+    --dark: #1a2e22;
+    --red: #e74c3c;
+    --blue: #2980d9;
+    --gold: #f0a500;
+    --font-main: 'Nunito', sans-serif;
+    --font-head: 'Poppins', sans-serif;
+  }
+
+  html, body {
+    width: 100%; height: 100%;
+    background: #1a2e22;
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-main);
+    overflow: hidden;
+  }
+
+  /* PHONE SHELL */
+  .phone-shell {
+    width: 375px; height: 812px;
+    background: #fff;
+    border-radius: 40px;
+    overflow: hidden;
+    position: relative;
+    box-shadow: 0 40px 100px rgba(0,0,0,0.6), inset 0 0 0 2px #2d4a36;
+    display: flex; flex-direction: column;
+  }
+
+  /* STATUS BAR */
+  .status-bar {
+    background: var(--green-dark);
+    padding: 8px 20px 4px;
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 11px; font-weight: 700; color: white;
+    flex-shrink: 0;
+    font-family: var(--font-main);
+  }
+  .status-bar .time { font-size: 13px; font-weight: 800; }
+  .status-bar .icons { display: flex; gap: 4px; align-items: center; }
+  .status-bar .icons span { font-size: 10px; }
+
+  /* SCREEN CONTAINER */
+  .screens-wrap {
+    flex: 1;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .screen {
+    position: absolute; top: 0; left: 0;
+    width: 100%; height: 100%;
+    overflow-y: auto; overflow-x: hidden;
+    display: none;
+    background: var(--white);
+    animation: fadeIn 0.3s ease;
+  }
+  .screen.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: translateX(0); } }
+  @keyframes fadeInScale { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+
+  /* ===================== SCREEN 0: SPLASH ===================== */
+  #screen-splash {
+    background: linear-gradient(160deg, #0d5c32 0%, #1a7a4a 40%, #2da05e 75%, #4cbe7e 100%);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 0;
+  }
+  .splash-leaf-bg {
+    position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+    opacity: 0.07;
+    background-image: radial-gradient(circle at 20% 20%, #fff 1px, transparent 1px),
+      radial-gradient(circle at 80% 80%, #fff 1px, transparent 1px),
+      radial-gradient(circle at 50% 50%, #fff 0.5px, transparent 0.5px);
+    background-size: 40px 40px, 60px 60px, 20px 20px;
+  }
+  .splash-circle-outer {
+    width: 170px; height: 170px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.12);
+    display: flex; align-items: center; justify-content: center;
+    animation: pulseSplash 2.5s ease-in-out infinite;
+    margin-bottom: 28px;
+  }
+  .splash-circle-inner {
+    width: 130px; height: 130px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.18);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .splash-logo-text {
+    font-family: var(--font-head);
+    font-size: 44px;
+    font-weight: 900;
+    color: #fff;
+    letter-spacing: 3px;
+    text-shadow: 0 4px 20px rgba(0,0,0,0.25);
+  }
+  .splash-tagline-box {
+    text-align: center;
+    padding: 0 30px;
+    margin-bottom: 40px;
+  }
+  .splash-tagline-title {
+    font-family: var(--font-head);
+    font-size: 13px;
+    font-weight: 700;
+    color: rgba(255,255,255,0.95);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  .splash-tagline-full {
+    font-family: var(--font-head);
+    font-size: 15px;
+    font-weight: 600;
+    color: rgba(255,255,255,0.85);
+    line-height: 1.55;
+    letter-spacing: 0.3px;
+  }
+  .splash-tagline-full span {
+    color: #a8f0c8;
+    font-weight: 800;
+  }
+  .splash-dots {
+    display: flex; gap: 8px; margin-bottom: 36px;
+  }
+  .splash-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: rgba(255,255,255,0.4);
+    animation: dotPulse 1.5s ease-in-out infinite;
+  }
+  .splash-dot:nth-child(2) { animation-delay: 0.2s; }
+  .splash-dot:nth-child(3) { animation-delay: 0.4s; }
+  .splash-btn {
+    background: #fff;
+    color: var(--green-dark);
+    font-family: var(--font-head);
+    font-size: 15px; font-weight: 800;
+    padding: 14px 52px;
+    border-radius: 50px;
+    border: none; cursor: pointer;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.2);
+    transition: transform 0.15s, box-shadow 0.15s;
+    letter-spacing: 0.5px;
+  }
+  .splash-btn:active { transform: scale(0.96); box-shadow: 0 4px 15px rgba(0,0,0,0.2); }
+  @keyframes pulseSplash { 0%,100%{transform:scale(1);} 50%{transform:scale(1.04);} }
+  @keyframes dotPulse { 0%,100%{opacity:0.4;transform:scale(1);} 50%{opacity:1;transform:scale(1.3);} }
+
+  /* ===================== GREEN HEADER ===================== */
+  .green-header {
+    background: linear-gradient(135deg, var(--green-dark) 0%, var(--green-mid) 100%);
+    padding: 14px 18px 18px;
+    color: #fff;
+    flex-shrink: 0;
+  }
+  .gh-row { display: flex; align-items: center; justify-content: space-between; }
+  .gh-title { font-family: var(--font-head); font-size: 18px; font-weight: 800; }
+  .gh-icons { display: flex; gap: 12px; }
+  .gh-icon { font-size: 20px; cursor: pointer; }
+  .gh-back { font-size: 16px; font-weight: 800; cursor: pointer; display: flex; align-items: center; gap: 4px; }
+
+  /* SEARCH BAR */
+  .search-bar {
+    background: rgba(255,255,255,0.15);
+    border-radius: 12px;
+    padding: 9px 14px;
+    display: flex; align-items: center; gap: 8px;
+    margin-top: 12px;
+    color: rgba(255,255,255,0.8);
+    font-size: 13px;
+    backdrop-filter: blur(4px);
+  }
+  .search-bar input {
+    background: none; border: none; outline: none;
+    color: #fff; font-size: 13px; flex: 1;
+    font-family: var(--font-main);
+  }
+  .search-bar input::placeholder { color: rgba(255,255,255,0.7); }
+
+  /* ===================== SCREEN 1: BERANDA ===================== */
+  .beranda-banner {
+    background: linear-gradient(135deg, var(--green-dark), var(--green-light));
+    padding: 14px 18px 24px;
+  }
+  .beranda-top { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+  .beranda-promo {
+    display: flex; gap: 10px; margin-top: 0;
+  }
+  .promo-card {
+    flex: 1;
+    background: rgba(255,255,255,0.15);
+    border-radius: 12px;
+    padding: 10px 12px;
+    display: flex; align-items: center; gap: 8px;
+    color: #fff; font-size: 12px;
+    backdrop-filter: blur(4px);
+  }
+  .promo-card .pc-icon { font-size: 22px; }
+  .promo-card .pc-text { font-weight: 700; font-size: 11px; line-height: 1.3; }
+  .promo-card .pc-sub { font-size: 10px; opacity: 0.85; }
+
+  .banner-grid {
+    margin: 0 14px;
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 8px; margin-top: -12px;
+    position: relative; z-index: 1;
+  }
+  .banner-item {
+    border-radius: 12px; overflow: hidden;
+    height: 100px;
+    background: linear-gradient(135deg, #2d8a5e, #4cbe7e);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px;
+    position: relative;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.12);
+    cursor: pointer;
+  }
+  .banner-item img { width:100%;height:100%;object-fit:cover;border-radius:12px; }
+  .banner-link { text-align: right; color: var(--teal); font-size: 12px; font-weight: 700; padding: 6px 14px; cursor: pointer; }
+
+  .menu-row {
+    display: flex; justify-content: space-around;
+    background: #fff;
+    border-radius: 16px;
+    margin: 10px 14px;
+    padding: 14px 8px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.07);
+  }
+  .menu-item { display: flex; flex-direction: column; align-items: center; gap: 5px; cursor: pointer; }
+  .menu-icon { font-size: 26px; }
+  .menu-label { font-size: 10px; font-weight: 700; color: var(--dark); text-align: center; line-height: 1.2; }
+  .menu-icon-bg {
+    width: 46px; height: 46px; border-radius: 14px;
+    background: var(--green-pale);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+  }
+
+  .section-title { font-family: var(--font-head); font-size: 14px; font-weight: 800; color: var(--dark); padding: 10px 14px 6px; }
+
+  .product-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 10px; padding: 0 14px 14px;
+  }
+  .product-card {
+    background: #fff; border-radius: 14px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+    overflow: hidden; cursor: pointer;
+    transition: transform 0.15s;
+  }
+  .product-card:active { transform: scale(0.97); }
+  .product-img {
+    width: 100%; height: 100px;
+    background: linear-gradient(135deg, #e0f5ea, #b5e8ce);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 36px;
+  }
+  .product-img img { width:100%;height:100%;object-fit:cover; }
+  .product-info { padding: 8px 10px; }
+  .product-name { font-size: 12px; font-weight: 700; color: var(--dark); margin-bottom: 2px; }
+  .product-price { font-size: 13px; font-weight: 800; color: var(--teal); }
+
+  /* BOTTOM NAV */
+  .bottom-nav {
+    background: #fff;
+    border-top: 1px solid var(--gray-2);
+    display: flex; justify-content: space-around;
+    padding: 8px 0 10px;
+    flex-shrink: 0;
+  }
+  .nav-item {
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+    font-size: 9px; font-weight: 700; color: var(--gray-3);
+    cursor: pointer; padding: 0 8px;
+    transition: color 0.15s;
+  }
+  .nav-item.active { color: var(--green-dark); }
+  .nav-item .nav-icon { font-size: 20px; }
+  .nav-live {
+    background: var(--green-dark);
+    color: #fff !important;
+    border-radius: 12px;
+    padding: 4px 8px;
+    margin-top: -4px;
+  }
+  .nav-live .nav-icon { font-size: 16px; }
+
+  /* ===================== SCREEN 2: GITAR ===================== */
+  .gitar-banner {
+    background: linear-gradient(135deg, #1a7a4a, #2da05e);
+    margin: 12px 14px;
+    border-radius: 16px;
+    padding: 16px;
+    color: #fff;
+    position: relative;
+    overflow: hidden;
+  }
+  .gitar-banner::after {
+    content: '🌍';
+    position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
+    font-size: 50px; opacity: 0.6;
+  }
+  .gitar-badge { background: rgba(255,255,255,0.25); border-radius: 20px; font-size: 10px; font-weight: 700; padding: 3px 10px; display: inline-block; margin-bottom: 6px; }
+  .gitar-event-title { font-family: var(--font-head); font-size: 20px; font-weight: 800; line-height: 1.2; margin-bottom: 8px; }
+  .gitar-tags { display: flex; gap: 6px; margin-bottom: 12px; }
+  .gitar-tag { background: rgba(255,255,255,0.2); border-radius: 20px; font-size: 10px; padding: 3px 10px; }
+  .gitar-btns { display: flex; gap: 8px; }
+  .btn-outline-white { border: 1.5px solid #fff; background: transparent; color: #fff; border-radius: 8px; padding: 8px 14px; font-size: 12px; font-weight: 700; cursor: pointer; font-family: var(--font-main); }
+  .btn-blue { background: #2980d9; border: none; color: #fff; border-radius: 8px; padding: 8px 18px; font-size: 12px; font-weight: 700; cursor: pointer; font-family: var(--font-main); }
+
+  .prize-box {
+    background: var(--green-bg);
+    margin: 0 14px;
+    border-radius: 14px;
+    padding: 12px 16px;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--dark);
+    border: 1px solid var(--green-pale);
+  }
+  .prize-box strong { color: var(--green-dark); }
+  .prize-shortcuts {
+    display: flex; gap: 10px;
+    padding: 12px 14px;
+  }
+  .prize-shortcut {
+    flex: 1;
+    background: #fff;
+    border-radius: 14px;
+    border: 1.5px solid var(--green-pale);
+    display: flex; flex-direction: column; align-items: center;
+    padding: 12px 8px; gap: 6px;
+    cursor: pointer;
+    font-size: 11px; font-weight: 700; color: var(--dark);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+  .prize-shortcut .ps-icon { font-size: 24px; }
+
+  .jury-section { padding: 0 14px 80px; }
+  .jury-title { font-family: var(--font-head); font-size: 15px; font-weight: 800; color: var(--dark); margin-bottom: 12px; }
+  .jury-list { display: flex; gap: 12px; }
+  .jury-item { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; }
+  .jury-avatar {
+    width: 68px; height: 68px; border-radius: 50%;
+    border: 3px solid var(--green-light);
+    background: linear-gradient(135deg, #c8f0da, #8fd4b0);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 28px;
+    overflow: hidden;
+  }
+  .jury-name { font-size: 11px; font-weight: 800; color: var(--dark); line-height: 1.2; }
+  .jury-role { font-size: 9px; color: var(--gray-text); }
+
+  /* ===================== SCREEN 3: TAMART ===================== */
+  .cat-tabs {
+    display: flex; gap: 0;
+    border-bottom: 2px solid var(--gray-2);
+    background: #fff;
+    padding: 0 14px;
+  }
+  .cat-tab {
+    padding: 10px 16px; font-size: 13px; font-weight: 700;
+    color: var(--gray-3); cursor: pointer; border-bottom: 3px solid transparent; margin-bottom: -2px;
+  }
+  .cat-tab.active { color: var(--teal); border-bottom-color: var(--teal); }
+
+  .tamart-banner {
+    margin: 12px 14px;
+    border-radius: 14px; overflow: hidden;
+    background: linear-gradient(135deg, #1a5c3a 0%, #2da05e 100%);
+    padding: 20px;
+    color: #fff;
+    font-family: var(--font-head);
+    font-size: 16px; font-weight: 800;
+    line-height: 1.35;
+    position: relative;
+    min-height: 80px;
+    display: flex; align-items: center;
+  }
+  .tamart-banner::after { content:'🧺'; position:absolute;right:16px;top:50%;transform:translateY(-50%);font-size:40px;opacity:0.7; }
+
+  /* ===================== SCREEN 4: GATA ===================== */
+  .gata-header { background: linear-gradient(135deg, var(--green-dark),var(--green-mid)); padding: 14px 18px 18px; color:#fff; }
+  .gata-welcome {
+    background: #fff;
+    margin: 12px 14px;
+    border-radius: 16px;
+    padding: 16px;
+    display: flex; gap: 14px;
+    align-items: flex-start;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+  }
+  .gata-robot {
+    width: 60px; height: 60px; border-radius: 14px;
+    background: linear-gradient(135deg, #d0f0e0, #8fd4b0);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 32px; flex-shrink: 0;
+  }
+  .gata-msg { font-size: 12px; line-height: 1.55; color: var(--dark); flex: 1; }
+  .gata-msg strong { color: var(--green-dark); }
+  .gata-btn { background: #fff; border: 1.5px solid var(--green-mid); color: var(--green-dark); border-radius: 20px; padding: 7px 20px; font-size: 12px; font-weight: 700; margin-top: 10px; cursor: pointer; display: inline-block; font-family: var(--font-main); }
+
+  .gata-grid-title { font-family:var(--font-head); font-size:13px;font-weight:800;color:var(--dark);padding:4px 14px 8px; }
+  .gata-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 10px; padding: 0 14px 10px;
+  }
+  .gata-grid-col { display: flex; flex-direction: column; gap: 10px; }
+  .gata-col-title {
+    background: var(--green-dark); color: #fff;
+    font-family: var(--font-head); font-size: 11px; font-weight: 800;
+    border-radius: 8px; padding: 7px 10px; text-align: center; letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+  .gata-option {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--green-bg); border-radius: 10px; padding: 9px 10px;
+    font-size: 11px; font-weight: 700; color: var(--dark);
+    cursor: pointer; border: 1px solid var(--green-pale);
+    line-height: 1.3;
+  }
+  .gata-option .go-icon { font-size: 18px; flex-shrink: 0; }
+  .gata-option .premium-badge { background: var(--gold); color:#fff; border-radius:20px; font-size:8px; font-weight:800; padding:2px 6px; }
+
+  .gata-faq { padding: 8px 14px 80px; }
+  .gata-faq-item { display: flex; align-items: flex-start; gap: 6px; margin-bottom: 8px; font-size: 12px; color: var(--dark); font-weight: 600; }
+  .gata-faq-item::before { content:'•'; color:var(--green-dark); font-size:16px; flex-shrink:0; }
+
+  /* ===================== SCREEN 5: TOKO SAYA ===================== */
+  .toko-profile {
+    background: #fff;
+    margin: 12px 14px;
+    border-radius: 16px; padding: 16px;
+    display: flex; align-items: center; gap: 12px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.07);
+  }
+  .toko-avatar { width: 54px; height: 54px; border-radius: 50%; background: linear-gradient(135deg,#c8f0da,#8fd4b0); display:flex;align-items:center;justify-content:center;font-size:26px; }
+  .toko-name { font-family:var(--font-head); font-size:15px;font-weight:800;color:var(--dark); }
+  .toko-url { font-size:11px;color:var(--gray-text); }
+  .toko-follow { font-size:11px;color:var(--dark); margin-top:2px; }
+  .btn-preview { background: var(--green-bg); border: 1.5px solid var(--green-mid); color: var(--teal); font-size:11px;font-weight:800;border-radius:20px;padding:5px 12px;cursor:pointer; margin-left:auto;white-space:nowrap; }
+
+  .toko-stats {
+    display: flex; justify-content: space-around;
+    background: #fff; margin: 0 14px; border-radius: 14px; padding: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06); margin-bottom: 10px;
+  }
+  .toko-stat { text-align: center; }
+  .toko-stat .ts-num { font-family:var(--font-head);font-size:20px;font-weight:900;color:var(--dark); }
+  .toko-stat .ts-label { font-size:9px;color:var(--gray-text);font-weight:600; line-height:1.2; }
+
+  .toko-menu-list { padding: 0 14px 80px; display: flex; flex-direction: column; gap: 8px; }
+  .toko-menu-item {
+    background: #fff; border-radius: 14px; padding: 14px 16px;
+    display: flex; align-items: center; gap: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06); cursor: pointer;
+    transition: transform 0.15s;
+  }
+  .toko-menu-item:active { transform: scale(0.98); }
+  .toko-menu-icon {
+    width: 42px; height: 42px; border-radius: 12px;
+    background: var(--green-dark);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; color: #fff; flex-shrink: 0;
+  }
+  .toko-menu-icon.gold { background: var(--gold); }
+  .toko-menu-icon.blue { background: var(--blue); }
+  .toko-menu-icon.red { background: var(--red); }
+  .toko-menu-icon.gray { background: var(--gray-3); }
+  .toko-menu-label { font-family:var(--font-head);font-size:14px;font-weight:700;color:var(--dark); flex:1; }
+  .toko-menu-arrow { color: var(--gray-3); font-size: 18px; }
+
+  /* ===================== SCREEN 6: SAYA ===================== */
+  .saya-header-extra {
+    background: linear-gradient(135deg, var(--green-dark), var(--green-mid));
+    padding: 0 18px 20px;
+    color: #fff;
+  }
+  .saya-mulai {
+    background: rgba(255,255,255,0.18); border-radius: 14px;
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 14px; margin-bottom: 14px; cursor: pointer;
+  }
+  .saya-mulai span { font-family:var(--font-head); font-size:16px; font-weight:800; }
+  .saya-mulai .arrow { margin-left: auto; font-size: 20px; }
+
+  .saya-profile-row {
+    display: flex; align-items: center; gap: 12px; margin-bottom: 10px;
+  }
+  .saya-avatar { width: 52px; height: 52px; border-radius: 50%; background: rgba(255,255,255,0.25); display:flex;align-items:center;justify-content:center;font-size:26px; }
+  .saya-uname { font-family:var(--font-head); font-size:16px; font-weight:800; }
+  .saya-follow { font-size:11px;opacity:0.8; }
+  .badge-classic { background: rgba(255,255,255,0.25); border-radius:20px; font-size:10px;font-weight:800;padding:4px 12px; margin-left:auto; cursor:pointer; }
+
+  .vip-bar {
+    background: linear-gradient(90deg, #b8860b, #f0a500);
+    border-radius: 10px; padding: 10px 14px;
+    display: flex; align-items: center; gap: 8px;
+    color: #fff; font-size: 12px; font-weight: 700; cursor: pointer;
+  }
+  .vip-bar span { margin-left:auto; font-size:16px; }
+
+  .saya-section {
+    background: #fff; margin: 10px 14px; border-radius: 16px; padding: 14px 16px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+  .saya-section-title { font-family:var(--font-head); font-size:13px;font-weight:800;color:var(--dark);margin-bottom:10px;display:flex;justify-content:space-between; }
+  .saya-section-title a { font-size:11px;color:var(--teal);font-weight:700;cursor:pointer; }
+  .order-tabs { display:flex;gap:0; }
+  .order-tab { flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 4px;cursor:pointer; }
+  .order-tab .ot-icon { font-size:22px; }
+  .order-tab .ot-label { font-size:9px;font-weight:700;color:var(--gray-text);text-align:center;line-height:1.2; }
+
+  .wallet-row { display:flex;gap:10px; }
+  .wallet-item { flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;background:var(--green-bg);border-radius:12px;padding:10px 6px;cursor:pointer; }
+  .wallet-item .wi-icon { font-size:22px; }
+  .wallet-item .wi-label { font-size:10px;font-weight:700;color:var(--dark);text-align:center; }
+  .wallet-item .wi-val { font-size:11px;color:var(--teal);font-weight:800; }
+
+  .saya-menu-list { padding: 0 14px 80px; display:flex;flex-direction:column;gap:8px; }
+  .saya-menu-item { background:#fff;border-radius:12px;padding:13px 16px;display:flex;align-items:center;gap:12px;box-shadow:0 2px 6px rgba(0,0,0,0.06);cursor:pointer; }
+  .saya-menu-item .smi-icon { font-size:20px;width:32px;text-align:center; }
+  .saya-menu-item .smi-label { font-size:13px;font-weight:700;color:var(--dark);flex:1; }
+  .saya-menu-item .smi-arrow { color:var(--gray-3); }
+
+  /* ===================== SCREEN 7: RABO ===================== */
+  .rabo-charts {
+    margin: 12px 14px;
+    background: #fff; border-radius: 16px; padding: 14px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+  }
+  .chart-row { display: flex; gap: 12px; margin-bottom: 14px; }
+  .bar-chart-mini { flex: 1; }
+  .bar-chart-mini .bcm-title { font-size:11px;font-weight:800;color:var(--dark);margin-bottom:6px; }
+  .bar-chart-mini .bcm-month { font-size:10px;color:var(--gray-text);margin-bottom:4px; }
+  .bar-chart-mini .bars { display:flex;align-items:flex-end;gap:3px;height:50px; }
+  .bar-chart-mini .bar { flex:1;border-radius:3px 3px 0 0;min-height:4px; }
+  .bar-chart-mini .bar.income { background:var(--green-light); }
+  .bar-chart-mini .bar.expense { background:var(--green-pale);border:1px solid var(--green-light); }
+  .bar-chart-mini .days { display:flex;justify-content:space-between;margin-top:3px; }
+  .bar-chart-mini .days span { font-size:8px;color:var(--gray-3); }
+
+  .donut-chart { flex: 1; }
+  .donut-title { font-size:10px;font-weight:800;color:var(--teal);margin-bottom:6px; text-align:center; }
+  .donut-svg { display:block;margin:0 auto 4px; }
+  .donut-legend { display:flex;flex-direction:column;gap:2px; }
+  .donut-legend-item { display:flex;align-items:center;gap:4px;font-size:8px;color:var(--dark); }
+  .donut-legend-item .dl-dot { width:6px;height:6px;border-radius:50%;flex-shrink:0; }
+
+  .cashflow-row { border-top:1px solid var(--gray-2);padding-top:10px;display:flex;justify-content:space-between;align-items:center; }
+  .cashflow-label { font-size:12px;font-weight:700;color:var(--dark); }
+  .cashflow-amount { font-size:13px;font-weight:800;color:var(--green-dark); }
+  .income-expense { display:flex;gap:16px;margin-top:4px; }
+  .ie-item { font-size:11px;font-weight:700; }
+  .ie-item.income { color:var(--green-mid); }
+  .ie-item.expense { color:var(--red); }
+
+  .rabo-menu-list { padding: 0 14px 80px; display:flex;flex-direction:column;gap:8px; }
+  .rabo-menu-item {
+    border-radius: 16px; padding: 16px 18px;
+    display: flex; align-items: center; gap: 14px;
+    cursor: pointer;
+    background: #fff;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+    position: relative; overflow: hidden;
+    transition: transform 0.15s;
+  }
+  .rabo-menu-item:active { transform: scale(0.98); }
+  .rabo-menu-icon { width:50px;height:50px;border-radius:14px;background:var(--green-bg);display:flex;align-items:center;justify-content:center;font-size:26px;flex-shrink:0; }
+  .rabo-menu-label { font-family:var(--font-head);font-size:15px;font-weight:800;color:var(--dark); }
+
+  /* ===================== SCREEN 8: CATATAN TRANSAKSI ===================== */
+  .trans-filter-bar {
+    background: var(--green-bg); margin: 10px 14px; border-radius: 12px;
+    padding: 10px 14px; display:flex;align-items:center;gap:8px;
+    font-size:12px;font-weight:700;color:var(--dark);
+  }
+  .trans-filter-bar .tf-date { color:var(--gray-text);font-size:11px; }
+  .trans-filter-bar .tf-export { margin-left:auto;color:var(--teal);font-weight:800;font-size:11px;cursor:pointer; }
+
+  .trans-search { margin:0 14px 10px; background:var(--gray-1);border-radius:10px;padding:9px 14px;display:flex;align-items:center;gap:8px;font-size:13px;color:var(--gray-3); }
+
+  .trans-list { padding: 0 14px; display:flex;flex-direction:column;gap:0; }
+  .trans-item {
+    padding: 13px 4px;
+    border-bottom: 1px solid var(--gray-2);
+    display: flex; align-items: flex-start; gap: 10px;
+    cursor: pointer;
+  }
+  .trans-item:last-child { border-bottom: none; }
+  .trans-dot { width: 4px; min-height: 40px; border-radius: 2px; flex-shrink: 0; margin-top: 4px; }
+  .trans-dot.expense { background: var(--red); }
+  .trans-dot.income { background: var(--green-mid); }
+  .trans-dot.tutup { background: var(--gray-3); }
+  .trans-body { flex: 1; }
+  .trans-name { font-size:13px;font-weight:800;color:var(--dark);display:flex;align-items:center;gap:6px; }
+  .trans-name .leaf { font-size:14px; }
+  .trans-amount { font-size:13px;font-weight:800;color:var(--dark);margin-top:1px; }
+  .trans-meta { text-align:right; }
+  .trans-date { font-size:11px;font-weight:700;color:var(--gray-text); }
+  .trans-type { font-size:10px;color:var(--gray-3);margin-top:2px; }
+  .trans-type.income { color:var(--green-mid);font-weight:700; }
+  .trans-type.expense { color:var(--red);font-weight:700; }
+
+  .trans-add-btn {
+    background: var(--teal); color:#fff;
+    font-family:var(--font-head);font-size:15px;font-weight:800;
+    border:none;width:calc(100% - 28px);margin:14px;border-radius:14px;padding:15px;
+    cursor:pointer;display:block;text-align:center;
+  }
+
+  /* ===================== SCREEN 9: TAMBAH TRANSAKSI ===================== */
+  .form-section { padding: 14px; display:flex;flex-direction:column;gap:14px; padding-bottom:80px; }
+  .form-row { display:flex;gap:10px; }
+  .form-group { flex:1;display:flex;flex-direction:column;gap:5px; }
+  .form-label { font-size:12px;font-weight:800;color:var(--dark); }
+  .form-select, .form-input, .form-textarea {
+    border: 1.5px solid var(--green-pale);
+    border-radius: 10px; padding: 10px 12px;
+    font-size:13px;font-weight:600;color:var(--dark);
+    background: #fff; outline:none; width:100%;
+    font-family: var(--font-main);
+    display:flex;align-items:center;justify-content:space-between;
+  }
+  .form-input-field {
+    border:1.5px solid var(--green-pale);border-radius:10px;padding:10px 12px;
+    font-size:13px;font-weight:600;color:var(--dark);
+    background:#fff;outline:none;width:100%;font-family:var(--font-main);
+  }
+  .form-textarea { min-height:70px;resize:none;display:block; }
+  .form-chevron { color:var(--gray-3); }
+
+  .checkbox-group { display:flex;flex-direction:column;gap:8px; }
+  .checkbox-item { display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;color:var(--dark);cursor:pointer; }
+  .checkbox-box {
+    width:18px;height:18px;border-radius:5px;border:2px solid var(--green-mid);
+    background:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0;
+  }
+  .checkbox-box.checked { background:var(--teal);border-color:var(--teal); }
+  .checkbox-box.checked::after { content:'✓';color:#fff;font-size:11px;font-weight:900; }
+  .checkbox-box.disabled { border-color:var(--gray-2);background:var(--gray-1); }
+
+  .add-other-btn { display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--gray-3);cursor:pointer; }
+  .add-other-btn .ao-icon { width:18px;height:18px;border-radius:4px;border:2px solid var(--gray-3);display:flex;align-items:center;justify-content:center;font-size:14px; }
+
+  .optional-label { font-size:10px;color:var(--gray-3);margin-top:2px; }
+
+  /* SCROLLBAR HIDE */
+  .screen::-webkit-scrollbar { display:none; }
+  .screen { -ms-overflow-style:none;scrollbar-width:none; }
+
+  /* Env category section */
+  .env-cat-section { background:var(--green-bg);border-radius:12px;padding:12px;border:1px solid var(--green-pale); }
+  .env-cat-title { font-size:12px;font-weight:800;color:var(--dark);margin-bottom:8px; }
+</style>
+</head>
+<body>
+
+<div class="phone-shell" id="app">
+  <!-- STATUS BAR -->
+  <div class="status-bar" id="status-bar">
+    <span class="time">18:47</span>
+    <div class="icons">
+      <span>📶</span>
+      <span>🔋22%</span>
+    </div>
+  </div>
+
+  <div class="screens-wrap">
+
+    <!-- ========== SCREEN 0: SPLASH ========== -->
+    <div class="screen active" id="screen-splash" style="overflow:hidden;">
+      <div class="splash-leaf-bg"></div>
+      <div class="splash-circle-outer">
+        <div class="splash-circle-inner">
+          <div class="splash-logo-text">TAGAR</div>
+        </div>
+      </div>
+      <div class="splash-tagline-box">
+        <div class="splash-tagline-title">Technology Accountable</div>
+        <div class="splash-tagline-full">
+          <span>Green Accounting</span><br>
+          <span>and Reporting</span>
+        </div>
+      </div>
+      <div class="splash-dots">
+        <div class="splash-dot"></div>
+        <div class="splash-dot"></div>
+        <div class="splash-dot"></div>
+      </div>
+      <button class="splash-btn" onclick="goTo('beranda')">Mulai →</button>
+    </div>
+
+    <!-- ========== SCREEN 1: BERANDA ========== -->
+    <div class="screen" id="screen-beranda">
+      <div class="beranda-banner">
+        <div class="beranda-top">
+          <div style="flex:1">
+            <div style="font-size:11px;opacity:0.8;margin-bottom:2px">Selamat datang 👋</div>
+            <div style="font-family:var(--font-head);font-size:18px;font-weight:900;">TAGAR</div>
+          </div>
+          <div style="display:flex;gap:10px;font-size:22px">🛒 💬</div>
+        </div>
+        <div class="search-bar">
+          <span>🔍</span>
+          <input type="text" placeholder="Barang apa yang ingi..." readonly>
+          <span>📷</span>
+        </div>
+        <div class="beranda-promo" style="margin-top:10px;">
+          <div class="promo-card">
+            <div class="pc-icon">🏦</div>
+            <div>
+              <div class="pc-text" style="font-size:10px;opacity:0.8;">QRIS</div>
+              <div class="pc-text">Rp 10.000</div>
+              <div class="pc-sub">Cashback Saldo</div>
+            </div>
+          </div>
+          <div class="promo-card">
+            <div class="pc-icon">⭐</div>
+            <div>
+              <div class="pc-text">Cek-in!</div>
+              <div class="pc-sub">Klaim 25RB!</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="banner-grid">
+        <div class="banner-item" style="background:linear-gradient(135deg,#2a6a45,#3d9e68);">
+          <span style="font-size:13px;color:#fff;font-weight:700;text-align:center;padding:8px;">UMKM Pameran</span>
+        </div>
+        <div class="banner-item" style="background:linear-gradient(135deg,#1e5c38,#309960);">
+          <span style="font-size:13px;color:#fff;font-weight:700;text-align:center;padding:8px;">Griya Anyar Dewata</span>
+        </div>
+      </div>
+      <div class="banner-link" onclick="">Lihat Lebih Lanjut ..</div>
+
+      <div class="menu-row">
+        <div class="menu-item" onclick="goTo('gitar')">
+          <div class="menu-icon-bg">🏆</div>
+          <div class="menu-label">GITAR</div>
+        </div>
+        <div class="menu-item">
+          <div class="menu-icon-bg" style="background:#fff8e6;">👑</div>
+          <div class="menu-label">TAGAR VIP</div>
+        </div>
+        <div class="menu-item">
+          <div class="menu-icon-bg" style="background:#eaf0ff;">🎮</div>
+          <div class="menu-label">TAGAR GAMES</div>
+        </div>
+        <div class="menu-item">
+          <div class="menu-icon-bg" style="background:#ffe8e8;">📺</div>
+          <div class="menu-label">TAGAR LIVE & VIDEO</div>
+        </div>
+        <div class="menu-item">
+          <div class="menu-icon-bg" style="background:#f0f0ff;">🤝</div>
+          <div class="menu-label">Referral</div>
+        </div>
+      </div>
+
+      <div class="section-title">Produk UMKM Hijau</div>
+      <div class="product-grid">
+        <div class="product-card">
+          <div class="product-img">🧺</div>
+          <div class="product-info">
+            <div class="product-name">Keranjang Rotan</div>
+            <div class="product-price">Rp 45.000</div>
+          </div>
+        </div>
+        <div class="product-card">
+          <div class="product-img">🌱</div>
+          <div class="product-info">
+            <div class="product-name">Pot Bunga Plastik</div>
+            <div class="product-price">Rp 5.000</div>
+          </div>
+        </div>
+        <div class="product-card">
+          <div class="product-img">🎋</div>
+          <div class="product-info">
+            <div class="product-name">Sedotan Bambu</div>
+            <div class="product-price">Rp 10.000</div>
+          </div>
+        </div>
+        <div class="product-card">
+          <div class="product-img">♻️</div>
+          <div class="product-info">
+            <div class="product-name">Produk Daur Ulang</div>
+            <div class="product-price">Rp 25.000</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== SCREEN 2: GITAR ========== -->
+    <div class="screen" id="screen-gitar">
+      <div class="green-header">
+        <div class="gh-row">
+          <div class="gh-back" onclick="goTo('beranda')">‹ GITAR</div>
+          <div style="font-size:12px;font-weight:700;background:rgba(255,255,255,0.2);border-radius:20px;padding:4px 12px;">🟢 Green Points</div>
+        </div>
+        <div style="font-size:11px;opacity:0.8;margin-top:4px;">Ruang Kompetisi Inovasi Hijau UMKM</div>
+        <div style="font-size:10px;opacity:0.65;">Tampilkan inovasimu, dinilai langsung oleh publik</div>
+      </div>
+
+      <div class="gitar-banner">
+        <div>
+          <div class="gitar-badge">Active Event</div>
+          <div class="gitar-event-title">Green Innovation<br>Challenge 2026</div>
+          <div class="gitar-tags">
+            <span class="gitar-tag">🌿 Pangan</span>
+            <span class="gitar-tag">⚡ Energi</span>
+            <span class="gitar-tag">♻️ Limbah</span>
+          </div>
+          <div class="gitar-btns">
+            <button class="btn-outline-white">Daftar sebagai Peserta</button>
+            <button class="btn-blue">Nilai Inovasi</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="prize-box">
+        Menangkan dan Dapatkan <strong>Hadiah</strong> mulai dari koin hingga <strong>uang tunai bernilai jutaan</strong> rupiah
+      </div>
+
+      <div class="prize-shortcuts">
+        <div class="prize-shortcut">
+          <div class="ps-icon">🎁</div>
+          <div>Hadiah</div>
+        </div>
+        <div class="prize-shortcut">
+          <div class="ps-icon">🌿</div>
+          <div>Explore Event</div>
+        </div>
+        <div class="prize-shortcut">
+          <div class="ps-icon">🏆</div>
+          <div>Leaderboard</div>
+        </div>
+      </div>
+
+      <div class="jury-section">
+        <div class="jury-title">Juri Kompetisi</div>
+        <div class="jury-list">
+          <div class="jury-item">
+            <div class="jury-avatar">👨</div>
+            <div class="jury-name">Kevin Kumala</div>
+            <div class="jury-role">Pendiri Avani Eco</div>
+          </div>
+          <div class="jury-item">
+            <div class="jury-avatar">👨</div>
+            <div class="jury-name">David Christian</div>
+            <div class="jury-role">Pendiri Evoware</div>
+          </div>
+          <div class="jury-item">
+            <div class="jury-avatar">👨</div>
+            <div class="jury-name">Rengkuh Banyu Mahandaru</div>
+            <div class="jury-role">Co-founder Plépah</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== SCREEN 3: TAMART ========== -->
+    <div class="screen" id="screen-tamart">
+      <div class="green-header">
+        <div class="gh-row">
+          <div class="gh-back" onclick="goTo('beranda')">‹ TAMART</div>
+          <div class="gh-icons">
+            <span class="gh-icon">⚙️</span>
+            <span class="gh-icon">🔔</span>
+            <span class="gh-icon">💬</span>
+          </div>
+        </div>
+        <div class="search-bar" style="margin-top:10px;">
+          <span>🔍</span>
+          <input type="text" placeholder="Barang apa yang..." readonly>
+          <span>📷</span>
+        </div>
+      </div>
+
+      <div class="cat-tabs">
+        <div class="cat-tab">Fashion</div>
+        <div class="cat-tab active">Perabotan</div>
+        <div class="cat-tab">Aksesoris</div>
+      </div>
+
+      <div class="tamart-banner">
+        Keranjang Rotan<br>untuk Kebutuhan Estetika<br>Rumah Tangga Anda
+      </div>
+
+      <div class="section-title">Produk Rekomendasi untukmu ...</div>
+      <div class="product-grid">
+        <div class="product-card">
+          <div class="product-img">🌸</div>
+          <div class="product-info">
+            <div class="product-name">Pot Bunga Plastik</div>
+            <div class="product-price">Rp 5.000</div>
+          </div>
+        </div>
+        <div class="product-card">
+          <div class="product-img">🎋</div>
+          <div class="product-info">
+            <div class="product-name">Sedotan Bambu</div>
+            <div class="product-price">Rp 10.000</div>
+          </div>
+        </div>
+        <div class="product-card">
+          <div class="product-img">🧺</div>
+          <div class="product-info">
+            <div class="product-name">Keranjang Rotan</div>
+            <div class="product-price">Rp 45.000</div>
+          </div>
+        </div>
+        <div class="product-card">
+          <div class="product-img">🪣</div>
+          <div class="product-info">
+            <div class="product-name">Wadah Bambu</div>
+            <div class="product-price">Rp 30.000</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== SCREEN 4: GATA ========== -->
+    <div class="screen" id="screen-gata">
+      <div class="gata-header">
+        <div class="gh-row">
+          <div class="gh-title">GATA</div>
+          <div class="gh-icons"><span class="gh-icon">⚙️</span><span class="gh-icon">🎧</span></div>
+        </div>
+        <div style="font-size:12px;opacity:0.85;margin-top:4px;font-style:italic;">Selamat Datang! Apa yang Bisa GATA Bantu?</div>
+      </div>
+
+      <div class="gata-welcome">
+        <div class="gata-robot">🤖</div>
+        <div>
+          <div class="gata-msg">Hi, <em>Alexandra_Adinata</em>! Aku <strong>GATA</strong>, sahabat digital barumu. Aku di sini untuk memastikan semua urusanmu di aplikasi ini jadi lebih mudah dan menyenangkan. Jangan ragu buat sapa aku kapan saja, ya!</div>
+          <button class="gata-btn">Tanya GATA</button>
+        </div>
+      </div>
+
+      <div class="gata-grid-title">Saya Ingin ...</div>
+      <div class="gata-grid">
+        <div class="gata-grid-col">
+          <div class="gata-col-title">Untuk UMKM Hijau</div>
+          <div class="gata-option"><span class="go-icon">📝</span><span>Catat Keuangan Usaha</span></div>
+          <div class="gata-option"><span class="go-icon">🌿</span><span>Konsultasi Bisnis Berkelanjutan</span></div>
+          <div class="gata-option"><span class="go-icon">🤝</span><span>Pendampingan Relawan Profesional <span class="premium-badge">Member Premium</span></span></div>
+        </div>
+        <div class="gata-grid-col">
+          <div class="gata-col-title">Untuk Konsumen</div>
+          <div class="gata-option"><span class="go-icon">♻️</span><span>Belajar Ekonomi Hijau</span></div>
+          <div class="gata-option"><span class="go-icon">🛒</span><span>Edukasi Produk UMKM Hijau</span></div>
+          <div class="gata-option"><span class="go-icon">💬</span><span>Tanya Dampak Lingkungan</span></div>
+        </div>
+      </div>
+
+      <div class="gata-faq">
+        <div class="gata-faq-item">Cara mencatat pengeluaran usaha kecil?</div>
+        <div class="gata-faq-item">Apa itu UMKM hijau?</div>
+        <div class="gata-faq-item">Kenapa produk ramah lingkungan lebih mahal?</div>
+      </div>
+    </div>
+
+    <!-- ========== SCREEN 5: TOKO SAYA ========== -->
+    <div class="screen" id="screen-toko">
+      <div class="green-header">
+        <div class="gh-row">
+          <div class="gh-back" onclick="goTo('saya')">‹ Toko Saya</div>
+          <div class="gh-icons"><span class="gh-icon">⚙️</span><span class="gh-icon">🔔</span><span class="gh-icon">💬</span></div>
+        </div>
+      </div>
+
+      <div class="toko-profile">
+        <div class="toko-avatar">👤</div>
+        <div style="flex:1;">
+          <div class="toko-name">Alexander_Dinata</div>
+          <div class="toko-url">tagar.co.id/alexander_dinata 📋</div>
+          <div class="toko-follow">18 Pengikut &nbsp; 34 Mengikuti</div>
+        </div>
+        <button class="btn-preview">Pratinjau Toko ›</button>
+      </div>
+
+      <div class="toko-stats">
+        <div class="toko-stat"><div class="ts-num">0</div><div class="ts-label">Perlu Dikirim</div></div>
+        <div class="toko-stat"><div class="ts-num">0</div><div class="ts-label">Pembatalan</div></div>
+        <div class="toko-stat"><div class="ts-num">0</div><div class="ts-label">Pengembalian</div></div>
+        <div class="toko-stat"><div class="ts-num">0</div><div class="ts-label">Penilaian Perlu Dibalas</div></div>
+      </div>
+
+      <div class="toko-menu-list">
+        <div class="toko-menu-item">
+          <div class="toko-menu-icon">📦</div>
+          <div class="toko-menu-label">Produk</div>
+          <div class="toko-menu-arrow">›</div>
+        </div>
+        <div class="toko-menu-item">
+          <div class="toko-menu-icon" style="background:var(--green-light);">➕</div>
+          <div class="toko-menu-label">Tambahkan Produk</div>
+          <div class="toko-menu-arrow">›</div>
+        </div>
+        <div class="toko-menu-item">
+          <div class="toko-menu-icon blue">📋</div>
+          <div class="toko-menu-label">Pesanan</div>
+          <div class="toko-menu-arrow">›</div>
+        </div>
+        <div class="toko-menu-item" onclick="goTo('rabo')">
+          <div class="toko-menu-icon gold">📊</div>
+          <div class="toko-menu-label">RABO</div>
+          <div class="toko-menu-arrow">›</div>
+        </div>
+        <div class="toko-menu-item">
+          <div class="toko-menu-icon" style="background:#5b6af0;">📈</div>
+          <div class="toko-menu-label">Performa Toko</div>
+          <div class="toko-menu-arrow">›</div>
+        </div>
+        <div class="toko-menu-item">
+          <div class="toko-menu-icon red">📢</div>
+          <div class="toko-menu-label">Iklan TAGAR</div>
+          <div class="toko-menu-arrow">›</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== SCREEN 6: SAYA ========== -->
+    <div class="screen" id="screen-saya">
+      <div class="saya-header-extra">
+        <div class="gh-row" style="padding-top:4px;">
+          <div class="saya-mulai" style="flex:1;margin-right:10px;">
+            <span>🏪</span>
+            <span>MULAI JUAL ›</span>
+          </div>
+          <div style="display:flex;gap:10px;font-size:22px;">⚙️ 🛒 💬</div>
+        </div>
+        <div style="height:10px;"></div>
+        <div class="saya-profile-row">
+          <div class="saya-avatar">👤</div>
+          <div>
+            <div class="saya-uname">Alexander_Dinata</div>
+            <div class="saya-follow">18 Pengikut &nbsp; 34 Mengikuti</div>
+          </div>
+          <div class="badge-classic">Classic ›</div>
+        </div>
+        <div class="vip-bar" style="margin-top:10px;">
+          <span>👑</span>
+          <span>VIP</span>
+          <span style="font-size:11px;opacity:0.9;">Dapatkan Extra Diskon 20% Setiap Hari</span>
+          <span>›</span>
+        </div>
+      </div>
+
+      <div class="saya-section">
+        <div class="saya-section-title">
+          Pesanan Saya
+          <a>Lihat Riwayat Pesanan ›</a>
+        </div>
+        <div class="order-tabs">
+          <div class="order-tab"><div class="ot-icon">👛</div><div class="ot-label">Belum Bayar</div></div>
+          <div class="order-tab"><div class="ot-icon">📦</div><div class="ot-label">Dikemas</div></div>
+          <div class="order-tab"><div class="ot-icon">🚚</div><div class="ot-label">Dikirim</div></div>
+          <div class="order-tab"><div class="ot-icon">⭐</div><div class="ot-label">Beri Penilaian</div></div>
+        </div>
+      </div>
+
+      <div class="saya-section">
+        <div class="saya-section-title">Dompet Saya</div>
+        <div class="wallet-row">
+          <div class="wallet-item">
+            <div class="wi-icon">👛</div>
+            <div class="wi-label">TagarPay</div>
+            <div class="wi-val">Rp 10.000</div>
+          </div>
+          <div class="wallet-item">
+            <div class="wi-icon">⭐</div>
+            <div class="wi-label">Koin TAGAR</div>
+            <div class="wi-val">Gratis 25RB!</div>
+          </div>
+          <div class="wallet-item">
+            <div class="wi-icon">🎫</div>
+            <div class="wi-label">Voucher Saya</div>
+            <div class="wi-val">50+ Voucher</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="saya-menu-list">
+        <div class="saya-menu-item"><span class="smi-icon">🕐</span><span class="smi-label">Terakhir Dilihat</span><span class="smi-arrow">›</span></div>
+        <div class="saya-menu-item"><span class="smi-icon">⚙️</span><span class="smi-label">Pengaturan</span><span class="smi-arrow">›</span></div>
+        <div class="saya-menu-item"><span class="smi-icon">⭐</span><span class="smi-label">Rating & Ulasan</span><span class="smi-arrow">›</span></div>
+        <div class="saya-menu-item"><span class="smi-icon">👥</span><span class="smi-label">Ajak Teman Pakai TAGAR</span><span class="smi-arrow">›</span></div>
+        <div class="saya-menu-item"><span class="smi-icon">❓</span><span class="smi-label">Pusat Bantuan</span><span class="smi-arrow">›</span></div>
+        <div class="saya-menu-item" onclick="goTo('toko')"><span class="smi-icon">🏪</span><span class="smi-label">Toko Saya</span><span class="smi-arrow">›</span></div>
+      </div>
+    </div>
+
+    <!-- ========== SCREEN 7: RABO ========== -->
+    <div class="screen" id="screen-rabo">
+      <div class="green-header">
+        <div class="gh-row">
+          <div class="gh-back" onclick="goTo('toko')">‹ RABO</div>
+          <div class="gh-icons"><span class="gh-icon">⚙️</span><span class="gh-icon">🔔</span><span class="gh-icon">💬</span></div>
+        </div>
+      </div>
+
+      <div class="rabo-charts">
+        <div class="chart-row">
+          <!-- Bar Chart -->
+          <div class="bar-chart-mini" style="flex:1.3;">
+            <div class="bcm-month" style="display:flex;align-items:center;gap:6px;">
+              <span style="font-weight:800;font-size:12px;color:var(--dark);">Jan 2025 ∨</span>
+              <span style="font-size:9px;color:var(--green-mid);">● Income</span>
+              <span style="font-size:9px;color:var(--gray-3);">● Expense</span>
+            </div>
+            <div class="bars" style="margin-top:6px;">
+              <div class="bar income" style="height:30px;"></div>
+              <div class="bar income" style="height:38px;"></div>
+              <div class="bar income" style="height:28px;"></div>
+              <div class="bar income" style="height:42px;"></div>
+              <div class="bar income" style="height:48px;"></div>
+              <div class="bar income" style="height:35px;"></div>
+              <div class="bar expense" style="height:22px;"></div>
+            </div>
+            <div class="days">
+              <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
+            </div>
+            <!-- Line chart mini -->
+            <svg width="100%" height="30" style="margin-top:8px;" viewBox="0 0 120 30">
+              <polyline points="0,25 20,20 40,18 60,15 80,10 100,5 120,2" fill="none" stroke="#2da05e" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <!-- Donut Charts -->
+          <div style="flex:1;display:flex;flex-direction:column;gap:8px;">
+            <div class="donut-chart">
+              <div class="donut-title">Komposisi Pengeluaran Usaha</div>
+              <svg class="donut-svg" width="60" height="60" viewBox="0 0 60 60">
+                <circle cx="30" cy="30" r="22" fill="none" stroke="#e8ede9" stroke-width="10"/>
+                <circle cx="30" cy="30" r="22" fill="none" stroke="#2da05e" stroke-width="10" stroke-dasharray="62 76" stroke-dashoffset="0" transform="rotate(-90 30 30)"/>
+                <circle cx="30" cy="30" r="22" fill="none" stroke="#4cbe7e" stroke-width="10" stroke-dasharray="41 97" stroke-dashoffset="-62" transform="rotate(-90 30 30)"/>
+                <circle cx="30" cy="30" r="22" fill="none" stroke="#f0a500" stroke-width="10" stroke-dasharray="21 117" stroke-dashoffset="-103" transform="rotate(-90 30 30)"/>
+                <circle cx="30" cy="30" r="22" fill="none" stroke="#b0bdb5" stroke-width="10" stroke-dasharray="14 124" stroke-dashoffset="-124" transform="rotate(-90 30 30)"/>
+              </svg>
+              <div class="donut-legend">
+                <div class="donut-legend-item"><div class="dl-dot" style="background:#2da05e;"></div>Bahan Baku 45%</div>
+                <div class="donut-legend-item"><div class="dl-dot" style="background:#4cbe7e;"></div>Gaji/Upah 30%</div>
+                <div class="donut-legend-item"><div class="dl-dot" style="background:#f0a500;"></div>Operasional 15%</div>
+                <div class="donut-legend-item"><div class="dl-dot" style="background:#b0bdb5;"></div>Lingkungan 10%</div>
+              </div>
+            </div>
+            <div class="donut-chart">
+              <div class="donut-title">Komposisi Biaya Lingkungan</div>
+              <svg class="donut-svg" width="60" height="60" viewBox="0 0 60 60">
+                <circle cx="30" cy="30" r="22" fill="none" stroke="#e8ede9" stroke-width="10"/>
+                <circle cx="30" cy="30" r="22" fill="none" stroke="#2da05e" stroke-width="10" stroke-dasharray="55 83" stroke-dashoffset="0" transform="rotate(-90 30 30)"/>
+                <circle cx="30" cy="30" r="22" fill="none" stroke="#4cbe7e" stroke-width="10" stroke-dasharray="41 97" stroke-dashoffset="-55" transform="rotate(-90 30 30)"/>
+                <circle cx="30" cy="30" r="22" fill="none" stroke="#f0a500" stroke-width="10" stroke-dasharray="21 117" stroke-dashoffset="-96" transform="rotate(-90 30 30)"/>
+                <circle cx="30" cy="30" r="22" fill="none" stroke="#e74c3c" stroke-width="10" stroke-dasharray="21 117" stroke-dashoffset="-117" transform="rotate(-90 30 30)"/>
+              </svg>
+              <div class="donut-legend">
+                <div class="donut-legend-item"><div class="dl-dot" style="background:#2da05e;"></div>Listrik & Air 40%</div>
+                <div class="donut-legend-item"><div class="dl-dot" style="background:#4cbe7e;"></div>Kemasan 30%</div>
+                <div class="donut-legend-item"><div class="dl-dot" style="background:#f0a500;"></div>Limbah 15%</div>
+                <div class="donut-legend-item"><div class="dl-dot" style="background:#e74c3c;"></div>Transportasi 15%</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="cashflow-row">
+          <div>
+            <div class="cashflow-label">Arus Kas</div>
+            <div class="income-expense">
+              <div class="ie-item income">Pemasukan Rp. 1.020.000</div>
+              <div class="ie-item expense">Pengeluaran Rp. 880.000</div>
+            </div>
+          </div>
+          <div class="cashflow-amount">Rp. 3.819.700</div>
+        </div>
+      </div>
+
+      <div class="rabo-menu-list">
+        <div class="rabo-menu-item" onclick="goTo('transaksi')">
+          <div class="rabo-menu-icon">📝</div>
+          <div class="rabo-menu-label">Catatan Transaksi</div>
+          <div style="margin-left:auto;color:var(--gray-3);font-size:20px;">›</div>
+        </div>
+        <div class="rabo-menu-item">
+          <div class="rabo-menu-icon">📒</div>
+          <div class="rabo-menu-label">Pembukuan</div>
+          <div style="margin-left:auto;color:var(--gray-3);font-size:20px;">›</div>
+        </div>
+        <div class="rabo-menu-item">
+          <div class="rabo-menu-icon">📊</div>
+          <div class="rabo-menu-label">Laporan Keuangan</div>
+          <div style="margin-left:auto;color:var(--gray-3);font-size:20px;">›</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== SCREEN 8: CATATAN TRANSAKSI ========== -->
+    <div class="screen" id="screen-transaksi">
+      <div class="green-header">
+        <div class="gh-row">
+          <div class="gh-back" onclick="goTo('rabo')">‹ Alexander_Dinata</div>
+          <div style="font-size:12px;display:flex;align-items:center;gap:6px;">
+            <span>📅</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="trans-filter-bar">
+        <span>30 Hari Terakhir</span>
+        <span class="tf-date">1 Januari 2026 – 2 Jan</span>
+        <span class="tf-export">PDF | EXCEL</span>
+      </div>
+
+      <div class="trans-search">
+        <span>🔍</span>
+        <span>Cari transaksi ...</span>
+      </div>
+
+      <div class="trans-list">
+        <div class="trans-item">
+          <div class="trans-dot expense"></div>
+          <div class="trans-body">
+            <div class="trans-name">Kulakan Rotan <span class="leaf">🌿</span></div>
+            <div class="trans-amount">Rp 950.000</div>
+          </div>
+          <div class="trans-meta">
+            <div class="trans-date">31 Desember 2025</div>
+            <div class="trans-type expense">Pengeluaran</div>
+          </div>
+        </div>
+        <div class="trans-item">
+          <div class="trans-dot tutup"></div>
+          <div class="trans-body">
+            <div class="trans-name">Tutup Buku</div>
+            <div class="trans-amount">Rp 10.000.000</div>
+          </div>
+          <div class="trans-meta">
+            <div class="trans-date">31 Desember 2025</div>
+            <div class="trans-type">Tutup Buku</div>
+          </div>
+        </div>
+        <div class="trans-item">
+          <div class="trans-dot expense"></div>
+          <div class="trans-body">
+            <div class="trans-name">Bayar Gaji</div>
+            <div class="trans-amount">Rp 5.000.000</div>
+          </div>
+          <div class="trans-meta">
+            <div class="trans-date">30 Desember 2025</div>
+            <div class="trans-type expense">Pengeluaran</div>
+          </div>
+        </div>
+        <div class="trans-item">
+          <div class="trans-dot income"></div>
+          <div class="trans-body">
+            <div class="trans-name">50 Keranjang Rotan</div>
+            <div class="trans-amount">Rp 5.000.000</div>
+          </div>
+          <div class="trans-meta">
+            <div class="trans-date">23 Desember 2025</div>
+            <div class="trans-type income">Pemasukan</div>
+          </div>
+        </div>
+        <div class="trans-item">
+          <div class="trans-dot expense"></div>
+          <div class="trans-body">
+            <div class="trans-name">Sewa Stand</div>
+            <div class="trans-amount">Rp 1.000.000</div>
+          </div>
+          <div class="trans-meta">
+            <div class="trans-date">10 Desember 2025</div>
+            <div class="trans-type expense">Pengeluaran</div>
+          </div>
+        </div>
+      </div>
+
+      <button class="trans-add-btn" onclick="goTo('tambah-transaksi')">Tambah Transaksi</button>
+    </div>
+
+    <!-- ========== SCREEN 9: TAMBAH TRANSAKSI ========== -->
+    <div class="screen" id="screen-tambah-transaksi">
+      <div class="green-header">
+        <div class="gh-row">
+          <div class="gh-back" onclick="goTo('transaksi')">‹ Tambah Transaksi</div>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <div class="form-row">
+          <div class="form-group">
+            <div class="form-label">Transaksi</div>
+            <div class="form-select">Pengeluaran <span class="form-chevron">∨</span></div>
+          </div>
+          <div class="form-group">
+            <div class="form-label">Tanggal</div>
+            <div class="form-select">1 Januari 2026 <span class="form-chevron">∨</span></div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <div class="form-label">Nama Transaksi</div>
+          <input class="form-input-field" type="text" value="Paper Wrap" readonly>
+        </div>
+
+        <div class="form-group">
+          <div class="form-label">Nominal</div>
+          <input class="form-input-field" type="text" value="Rp 20.000" readonly>
+        </div>
+
+        <div class="form-group">
+          <div class="form-label">Nama Akun:<br><span style="font-weight:600;color:var(--gray-text);">Untuk Biaya (Debit)</span></div>
+          <div class="form-select">Beban Pokok Pendapatan <span class="form-chevron">∨</span></div>
+        </div>
+
+        <div class="form-group">
+          <div class="form-label">Diambil Dari (Kredit)</div>
+          <div class="form-select">Kas <span class="form-chevron">∨</span></div>
+        </div>
+
+        <div class="env-cat-section">
+          <div class="checkbox-item" style="margin-bottom:10px;">
+            <div class="checkbox-box checked"></div>
+            <span style="font-size:13px;font-weight:700;">Termasuk Biaya Lingkungan (Opsional)</span>
+          </div>
+          <div class="env-cat-title">Kategori Dampak Lingkungan:</div>
+          <div class="checkbox-group">
+            <div class="checkbox-item">
+              <div class="checkbox-box checked"></div>
+              <span>Kemasan Ramah Lingkungan</span>
+            </div>
+            <div class="checkbox-item">
+              <div class="checkbox-box"></div>
+              <span>Pengelolaan Limbah</span>
+            </div>
+            <div class="checkbox-item">
+              <div class="checkbox-box"></div>
+              <span>Energi & Air</span>
+            </div>
+            <div class="add-other-btn">
+              <div class="ao-icon">+</div>
+              <span>Tambahkan Yang Lain</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <div class="form-label">Keterangan</div>
+          <textarea class="form-textarea" placeholder="Masukkan catatan .." readonly></textarea>
+          <div class="optional-label">Opsional</div>
+        </div>
+
+        <button style="background:var(--teal);color:#fff;font-family:var(--font-head);font-size:15px;font-weight:800;border:none;width:100%;border-radius:14px;padding:15px;cursor:pointer;" onclick="goTo('transaksi')">Simpan Transaksi</button>
+      </div>
+    </div>
+
+  </div><!-- end screens-wrap -->
+
+  <!-- BOTTOM NAV (hidden on splash) -->
+  <div class="bottom-nav" id="bottom-nav" style="display:none;">
+    <div class="nav-item" id="nav-beranda" onclick="goTo('beranda')">
+      <div class="nav-icon">🏠</div>
+      <div>Beranda</div>
+    </div>
+    <div class="nav-item" id="nav-tamart" onclick="goTo('tamart')">
+      <div class="nav-icon">🛒</div>
+      <div>TAMART</div>
+    </div>
+    <div class="nav-item nav-live" id="nav-live">
+      <div class="nav-icon">📺</div>
+      <div>Live & Video</div>
+    </div>
+    <div class="nav-item" id="nav-gata" onclick="goTo('gata')">
+      <div class="nav-icon">🤖</div>
+      <div>GATA</div>
+    </div>
+    <div class="nav-item" id="nav-saya" onclick="goTo('saya')">
+      <div class="nav-icon">👤</div>
+      <div>Saya</div>
+    </div>
+  </div>
+
+</div><!-- end phone-shell -->
+
+<script>
+  const screensWithNav = ['beranda','tamart','gata','saya'];
+  const screensWithoutStatus = ['splash'];
+  const navMap = {
+    'beranda': 'nav-beranda',
+    'tamart': 'nav-tamart',
+    'gata': 'nav-gata',
+    'saya': 'nav-saya',
+  };
+
+  function goTo(screenId) {
+    // Hide all
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    // Show target
+    const target = document.getElementById('screen-' + screenId);
+    if (target) {
+      target.classList.add('active');
+      target.scrollTop = 0;
+    }
+
+    // Bottom nav
+    const nav = document.getElementById('bottom-nav');
+    if (screensWithNav.includes(screenId)) {
+      nav.style.display = 'flex';
+    } else {
+      // Show nav for sub-screens too but without active state
+      if (screenId === 'splash') {
+        nav.style.display = 'none';
+      } else {
+        nav.style.display = 'flex';
+      }
+    }
+
+    // Nav active state
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    if (navMap[screenId]) {
+      document.getElementById(navMap[screenId]).classList.add('active');
+    }
+
+    // Status bar
+    const sb = document.getElementById('status-bar');
+    if (screenId === 'splash') {
+      sb.style.display = 'none';
+    } else {
+      sb.style.display = 'flex';
+    }
+  }
+
+  // Init: hide status bar on splash
+  document.getElementById('status-bar').style.display = 'none';
+  document.getElementById('bottom-nav').style.display = 'none';
+</script>
+</body>
+</html>
